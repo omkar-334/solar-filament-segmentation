@@ -227,6 +227,7 @@ This folder is written by `scripts/build_configs.py`. Files marked "saved by the
 - Validation folds. All reported out of fold numbers use one grouped 5 fold split of the 707 images (`{fold_ref}`, shuffle seed {kseed}, fold k holds every fifth file starting at k). Annotator copies of one image are always in the same fold. The fold models are used for validation and for training the selector and stage 2. The detector, refiner and dense U-Net weights that are shipped were trained on all images with the same recipe.
 - Pretrained initialisation. Detectors start from the public `yolo11s-seg.pt` (COCO). U-Net encoders start from ImageNet weights.
 - Software versions are pinned in `requirements.txt`.
+- Hardware. Training ran on single NVIDIA A10, L4 or L40S GPUs through `modal_app.py`.
 
 ## Training logs
 
@@ -271,7 +272,6 @@ Every training stage is a job in `modal_app.py` or a script. The jobs take their
 | Collect the shipped weight files from the runs | `scripts/collect_weights.py` |
 
 GPU training is not bit-for-bit deterministic (`deterministic: false` for the detectors, mixed precision everywhere), so retraining gives weights that differ slightly from the shipped ones. The shipped weights reproduce the submission exactly as described above.
-- Hardware. Training ran on single NVIDIA A10, L4 or L40S GPUs through `modal_app.py`.
 """
     (out / "README.md").write_text(readme)
     res = HERE / "results" / "build_configs"
