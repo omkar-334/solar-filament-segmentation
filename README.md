@@ -11,6 +11,7 @@ Solution to the Solar Filament Segmentation Challenge 2026 (MAGFiLO, GONG H-alph
 | Packages and versions | `requirements.txt` |
 | Inference code | `src/solar_filament/pipeline.py` (`FilamentPipeline`) |
 | Training and experiment code | `modal_app.py`, `scripts/` |
+| Exact training and inference settings, one file per stage | `configs/` (start at `configs/README.md`) |
 | Everything that was tried, with numbers and logs | `experiments/` (start at `experiments/README.md`) |
 
 ## Reproduce the predictions
@@ -93,4 +94,5 @@ Only the training split of the competition data was used for training. No extern
 | `tests/` | Checks of the metric code |
 | `results/` | Logs and summaries cited in the report |
 | `report/` | Technical report (PDF and LaTeX source) |
+| `configs/` | Exact training and inference settings of the submitted pipeline |
 | `experiments/` | Long-form report, dated experiment log, rejected ideas, and the heavier SAM 2.1 variant (v11) |

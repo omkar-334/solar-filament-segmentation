@@ -1,0 +1,44 @@
+{
+  "input": "2048 x 2048 gray image, replicated to three channels for the detectors",
+  "detectors": {
+    "image_sizes": [
+      1024,
+      1536
+    ],
+    "confidence_floor": 0.05,
+    "nms_iou": 0.7,
+    "max_detections": 100,
+    "retina_masks": true,
+    "tta": "none"
+  },
+  "crop_refiners": {
+    "tta": "four flips (identity, horizontal, vertical, both), probabilities averaged",
+    "1024_px_candidates": "mean of refiner_r18_1024 (256 px crops) and refiner_r34c384_1024 (384 px crops)",
+    "1536_px_candidates": "refiner_r18_1536"
+  },
+  "paste": {
+    "probability_threshold": 0.65,
+    "min_area_px": 96,
+    "rule": "pixel claiming in score order, instances never overlap"
+  },
+  "dense_unet": "full image foreground probability from unet_dense.pt (tiles of 1024 px, overlap 256 px), used as an input channel of stage 2",
+  "selector": {
+    "tau": 0.24,
+    "rule": "an instance is kept when the predicted value is above tau"
+  },
+  "stage2": {
+    "models": 5,
+    "tta": "four flips",
+    "mask_threshold": 0.4,
+    "crop": "384 x 128 px"
+  },
+  "output": "one run length encoded mask per instance, no overlaps",
+  "code": [
+    "src/solar_filament/pipeline.py:47",
+    "src/solar_filament/pipeline.py:121",
+    "src/solar_filament/pipeline.py:122",
+    "src/solar_filament/postproc.py:22",
+    "src/solar_filament/stage2.py:134"
+  ],
+  "command": "python scripts/predict.py --images=<test image folder> --weights=weights --out=submission.csv"
+}

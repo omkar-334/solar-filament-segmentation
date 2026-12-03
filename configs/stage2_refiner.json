@@ -1,0 +1,29 @@
+{
+  "models": "stage2_fold0.pt to stage2_fold4.pt, one per fold of the grouped 5 fold split; all five are averaged at inference",
+  "architecture": "ResNet34 U-Net (CropUNet) with a five channel stem: gray, CLAHE, dense U-Net probability, own stage 1 mask, masks of the other instances",
+  "crop": "384 x 128 px, cut along the long axis of the stage 1 instance (rotation normalised)",
+  "training_instances": "stage 1 instances of the out of fold pipeline output with selector value above 0.12 (train_tau) that have a matched target",
+  "epochs": 14,
+  "batch_size": 48,
+  "optimizer": "AdamW",
+  "learning_rate": 0.0003,
+  "weight_decay": 0.0001,
+  "schedule": "OneCycleLR, max_lr 3e-4, pct_start 0.1, stepped per batch",
+  "loss": "BCE + 0.5 * soft Dice (smooth 1)",
+  "amp": true,
+  "augmentation": "rotation within 6 degrees, scale within 10 percent, shift within 0.04 in normalised grid units (2 percent of the crop side), horizontal and vertical flips, intensity gain within 15 percent on the two image channels",
+  "stopping": "fixed number of epochs, final weights used",
+  "seed": "100 + fold index",
+  "selected_mask_threshold": 0.4,
+  "selected_mode": "all (every kept instance is refined)",
+  "command": "python scripts/stage2_refiner.py --dump=<5 fold dumps> --lab=<postproc_lab dir> --avg_suffix=_r34c384 --pool=<1536 px dumps> --tag=v6",
+  "code": [
+    "scripts/stage2_refiner.py:239",
+    "scripts/stage2_refiner.py:237",
+    "scripts/stage2_refiner.py:178",
+    "scripts/stage2_refiner.py:179",
+    "scripts/stage2_refiner.py:176",
+    "scripts/stage2_refiner.py:206",
+    "src/solar_filament/stage2.py:57"
+  ]
+}

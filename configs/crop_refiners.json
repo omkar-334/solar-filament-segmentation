@@ -1,0 +1,55 @@
+{
+  "common": {
+    "architecture": "U-Net with an ImageNet pretrained ResNet encoder, input channels gray, CLAHE and box seed (CropUNet)",
+    "data": "all 707 training images; crops from the boxes of the full data detector on the training images (at most 40 proposals and 16 hard negatives per image) plus one ground truth box crop per reference instance; target is the medoid annotator mask",
+    "crop": {
+      "context_scale": 1.5,
+      "min_crop_side_px": 96
+    },
+    "epochs": 12,
+    "batch_size": 32,
+    "optimizer": "AdamW",
+    "learning_rate": 0.0003,
+    "weight_decay": "PyTorch default (0.01)",
+    "schedule": "CosineAnnealingLR, T_max = epochs, stepped per epoch",
+    "warmup": "none",
+    "loss": "0.5 * BCE + 0.5 * soft Dice (smooth 1)",
+    "grad_clip_norm": 5.0,
+    "amp": true,
+    "augmentation": "random 90 degree rotation and flips, shared by all channels",
+    "stopping": "fixed number of epochs, last.pt used (no early stopping, no validation based selection)",
+    "seed": 7,
+    "init_checkpoint": "none (ImageNet encoder)",
+    "code": [
+      "modal_app.py:1552",
+      "modal_app.py:3433",
+      "modal_app.py:1667",
+      "modal_app.py:1668",
+      "modal_app.py:1694",
+      "src/solar_filament/crop_refiner.py:498",
+      "src/solar_filament/crop_refiner.py:329",
+      "src/solar_filament/crop_refiner.py:27"
+    ]
+  },
+  "models": {
+    "refiner_r18_1024.pt": {
+      "run": "final707_refiner",
+      "encoder": "resnet18",
+      "crop_size": 256,
+      "proposals_from": "detector_1024.pt"
+    },
+    "refiner_r34c384_1024.pt": {
+      "run": "final707_refiner_r34c384",
+      "encoder": "resnet34",
+      "crop_size": 384,
+      "proposals_from": "detector_1024.pt",
+      "code": "modal_app.py:3524"
+    },
+    "refiner_r18_1536.pt": {
+      "run": "final707_1536_refiner",
+      "encoder": "resnet18",
+      "crop_size": 256,
+      "proposals_from": "detector_1536.pt"
+    }
+  }
+}
