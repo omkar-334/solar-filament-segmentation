@@ -1,0 +1,83 @@
+{
+  "date": "2026-11-16",
+  "ultralytics": "8.4.214 (SOLAR_ULTRALYTICS switch in modal_app.py)",
+  "setup": "grouped 5 fold OOF, 707 images, 1154 views, ResNet18/256 refiner, LightGBM selector (postproc_lab.py)",
+  "runs": [
+    "kf5_y26s",
+    "kf5_y26m",
+    "kf5_y26x"
+  ],
+  "decision": "rejected, gains of 0.002 to 0.004 PQ are within noise",
+  "rows": [
+    {
+      "detector": "yolo11s-seg 1024 (baseline)",
+      "lab": "dump_kf5b_fold0_x5",
+      "refiner_thr": 0.65,
+      "tau": 0.24,
+      "tp": 5189,
+      "fp": 2230,
+      "fn": 3010,
+      "sq": 0.6843244470884043,
+      "pq": 0.454726540650753,
+      "rq": 0.6644896913817391,
+      "fn_no_proposal": 365.0,
+      "fn_poor_proposal": 900.0
+    },
+    {
+      "detector": "yolo11s-seg 1536",
+      "lab": "dump_kf5_1536_fold0_x5",
+      "refiner_thr": 0.55,
+      "tau": 0.24,
+      "tp": 5216,
+      "fp": 2287,
+      "fn": 2983,
+      "sq": 0.6853792728161553,
+      "pq": 0.45534814507821497,
+      "rq": 0.6643739650999873,
+      "fn_no_proposal": 372.0,
+      "fn_poor_proposal": 880.0
+    },
+    {
+      "detector": "yolo26s-seg 1024",
+      "lab": "dump_kf5_y26s_fold0_x5",
+      "refiner_thr": 0.65,
+      "tau": 0.26,
+      "tp": 5093,
+      "fp": 2004,
+      "fn": 3106,
+      "sq": 0.6862623435702687,
+      "pq": 0.45699975363537904,
+      "rq": 0.6659257322175732,
+      "fn_no_proposal": 283.0,
+      "fn_poor_proposal": 894.0
+    },
+    {
+      "detector": "yolo26m-seg 1024",
+      "lab": "dump_kf5_y26m_fold0_x5",
+      "refiner_thr": 0.55,
+      "tau": 0.26,
+      "tp": 5179,
+      "fp": 2078,
+      "fn": 3020,
+      "sq": 0.6850904337096274,
+      "pq": 0.45912051710431684,
+      "rq": 0.6701604554865425,
+      "fn_no_proposal": 290.0,
+      "fn_poor_proposal": 918.0
+    },
+    {
+      "detector": "yolo26x-seg 1024",
+      "lab": "dump_kf5_y26x_fold0_x5",
+      "refiner_thr": 0.55,
+      "tau": 0.24,
+      "tp": 5232,
+      "fp": 2232,
+      "fn": 2967,
+      "sq": 0.6849464556887445,
+      "pq": 0.4575930353270141,
+      "rq": 0.6680712507182532,
+      "fn_no_proposal": 314.0,
+      "fn_poor_proposal": 928.0
+    }
+  ]
+}

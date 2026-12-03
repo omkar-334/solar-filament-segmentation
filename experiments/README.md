@@ -48,6 +48,7 @@ Each was measured on the same 707 out-of-fold images against the version current
 | CNN scorer on candidate crops as a selector feature | no gain |
 | Overlapping instances with deduplication | worse (0.4446 to 0.4482 against 0.4583) |
 | Third detector (YOLO11m at 1280 px), candidates from dense maps | no gain or worse |
+| YOLO26 detectors (s, m and x at 1024 px, 5 fold, tested on 2026-11-16) in place of YOLO11s | 0.4570, 0.4591 and 0.4576 against 0.4547 in the same reduced setup, within noise |
 | 16 selector variants (context features, larger model, two-part scorer) | within 0.0002 of the reference |
 | Labels of temporally neighbouring training images moved by solar rotation, as selector features | no gain (0.4598 against 0.4596) |
 | Second selection pass with stage-2 confidence features | no gain |

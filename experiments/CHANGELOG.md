@@ -196,3 +196,31 @@
 - `scripts/rubric_metrics.py --score --floor`: rubric metrics for the v11 selection rule. v11 out of fold: PQ 0.4725 (TP 5,452, FP 2,284, FN 2,747; the lab script gave 0.4724 with one match fewer), SQ 0.690, RQ 0.684, mean Dice per view 0.667 (v7 0.655), median 0.701, mean IoU per view 0.519, labels holding several predictions 1.6%, predictions holding several labels 2.5%.
 - `scripts/report_figures.py`: report figures and 95% bootstrap intervals over images (4,000 resamples). v7 PQ 0.4626 (0.454 to 0.471), v11 0.4725 (0.464 to 0.481). Paired difference v11 minus v7: +0.0099 PQ (0.0070 to 0.0129), v11 ahead in every resample; mean Dice +0.012 (0.008 to 0.017).
 - `scripts/build_report.py`: writes the report in the template structure (template sentences kept verbatim) and compiles it with tectonic to `report/<version>/report.pdf`. `preamble.tex` and `main.bib` in `report/<version>/` are local stand-ins for the template's files, which could not be exported from the read-only Overleaf link.
+
+## 2026-11-16 (YOLO26 detectors, rejected)
+
+- Question: does a newer detector family lift the result? YOLO27 was announced in September 2026 but its weights are not released, so YOLO26 (s, m, x segmentation models) was tested.
+- `modal_app.py`: `SOLAR_ULTRALYTICS=<version>` at launch swaps the ultralytics release in the experiment images (YOLO26 needs 8.4 or later, 8.4.214 used). The pinned 8.3.230 of the submission is unchanged. `_nan_guard` now reads the running loss when it is a dict of tensors (the first launch of all 15 trainings stopped after epoch 1 on this).
+- Runs `kf5_y26s`, `kf5_y26m`, `kf5_y26x`: grouped 5-fold, 1024 px, 60 epochs, same recipe as the YOLO11s detector, then the ResNet18/256 refiner, proposal dump and `postproc_lab.py` on the 707 out-of-fold images (1,154 views). Summary in `results/yolo26_explore/summary.json`.
+
+| Detector | PQ with selector | SQ | RQ | TP | FP | FN | Misses with no proposal | Misses with poor proposal |
+|---|---|---|---|---|---|---|---|---|
+| YOLO11s 1024 px (baseline) | 0.4547 | 0.684 | 0.664 | 5,189 | 2,230 | 3,010 | 365 | 900 |
+| YOLO11s 1536 px | 0.4553 | 0.685 | 0.664 | 5,216 | 2,287 | 2,983 | 372 | 880 |
+| YOLO26s 1024 px | 0.4570 | 0.686 | 0.666 | 5,093 | 2,004 | 3,106 | 283 | 894 |
+| YOLO26m 1024 px | 0.4591 | 0.685 | 0.670 | 5,179 | 2,078 | 3,020 | 290 | 918 |
+| YOLO26x 1024 px | 0.4576 | 0.685 | 0.668 | 5,232 | 2,232 | 2,967 | 314 | 928 |
+
+- YOLO26 proposes more of the filaments (misses with no proposal fall from 365 to between 283 and 314), but the selector result rises by only 0.002 to 0.004 PQ, the size of the earlier detector swaps and inside the noise. Model size does not help (x is below m). Rejected. No full-data model or submission built, v7 stays the hand-in.
+
+## 2026-12-03 (configs for the organisers)
+
+- The submission placed second. The organisers asked for configuration files with the exact training and inference settings.
+- `scripts/build_configs.py` writes `configs/` in the hand-in tree: the two Ultralytics `args.yaml` files and the dense U-Net `run_config.json` as saved by the runs (copies kept in `release_docs/configs_src/`), LightGBM parameters read from `weights/selector.txt`, thresholds read from `src/solar_filament/pipeline.py`, and the refiner and stage 2 settings transcribed from code. It checks 30 quoted settings against the code and fails when one is missing. Log in `results/build_configs/summary.json`.
+- `scripts/make_release.py` runs it for v7 and lists `configs/` in the README. Pushed to the public repository as commit 53334cf.
+- `report_overleaf.zip`: LaTeX sources of the report for import into Overleaf.
+- Correction noted while writing the configs: in v7 the dense U-Net map is an input channel of stage 2 only. The selector uses the 17 base features, not the U-Net features.
+- `results/training_logs/`: per-epoch logs of the two detectors, three crop refiners and the dense U-Net, copied from the training runs. They confirm the transcribed settings: 60, 12 and 20 epochs, and for the refiners a learning rate of 2.9489e-4 after epoch 1 (cosine from 3e-4 over 12 epochs). The refiner checkpoints store epoch 12 and seed 7.
+- `configs/README.md` now lists the training logs, how to rebuild and check the folder, and the entry point of every training stage. The builder runs inside the hand-in tree with the standard library only and reproduces the folder byte for byte.
+- Added to the public repository: the training logs, the YOLO26 comparison (`results/yolo26_explore/`, three `postproc_lab` summaries) and the current `modal_app.py`.
+- Report check: the PDF compiled on Overleaf (pdfTeX, current acmart) and the local PDF (tectonic, older acmart) have the same text, figures, tables and page count. They differ in fonts, heading style and line breaks.

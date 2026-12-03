@@ -21,11 +21,11 @@
     "seed": 7,
     "init_checkpoint": "none (ImageNet encoder)",
     "code": [
-      "modal_app.py:1552",
-      "modal_app.py:3433",
-      "modal_app.py:1667",
-      "modal_app.py:1668",
-      "modal_app.py:1694",
+      "modal_app.py:1559",
+      "modal_app.py:3450",
+      "modal_app.py:1674",
+      "modal_app.py:1675",
+      "modal_app.py:1701",
       "src/solar_filament/crop_refiner.py:498",
       "src/solar_filament/crop_refiner.py:329",
       "src/solar_filament/crop_refiner.py:27"
@@ -43,7 +43,7 @@
       "encoder": "resnet34",
       "crop_size": 384,
       "proposals_from": "detector_1024.pt",
-      "code": "modal_app.py:3524"
+      "code": "modal_app.py:3541"
     },
     "refiner_r18_1536.pt": {
       "run": "final707_1536_refiner",

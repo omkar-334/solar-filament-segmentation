@@ -23,6 +23,13 @@ base_image = (
     .pip_install_from_requirements("requirements.txt")
     .pip_install("opencv-python-headless==4.12.0.88")
 )
+# Experiments with detector families newer than the pinned ultralytics release (YOLO26 needs
+# 8.4 or later): SOLAR_ULTRALYTICS=<version> at launch swaps the package in every image built
+# from base_image. The variable is copied into the image so the container resolves the same one.
+ULTRA_OVERRIDE = os.environ.get("SOLAR_ULTRALYTICS", "")
+if ULTRA_OVERRIDE:
+    base_image = base_image.pip_install(f"ultralytics=={ULTRA_OVERRIDE}").env({"SOLAR_ULTRALYTICS": ULTRA_OVERRIDE})
+KFOLD_DET_GPU = ["L40S", "A100", "A10"] if ULTRA_OVERRIDE else ["A10", "L4"]
 image = base_image.add_local_dir("src", remote_path="/root/src")
 ijepa_image = (
     base_image.pip_install("transformers==4.57.1")
@@ -3047,10 +3054,20 @@ def _nan_guard(trainer):
     """Stop YOLO training as soon as the running loss becomes non-finite."""
     import math
 
-    loss = getattr(trainer, "tloss", None)
-    values = loss.tolist() if hasattr(loss, "tolist") else [loss]
-    values = values if isinstance(values, list) else [values]
-    if any(v is not None and not math.isfinite(float(v)) for v in values):
+    def flat(x):
+        # Newer ultralytics releases keep the running loss as a dict of tensors.
+        if x is None:
+            return []
+        if isinstance(x, dict):
+            return [v for item in x.values() for v in flat(item)]
+        if hasattr(x, "tolist"):
+            x = x.tolist()
+        if isinstance(x, (list, tuple)):
+            return [v for item in x for v in flat(item)]
+        return [float(x)]
+
+    values = flat(getattr(trainer, "tloss", None))
+    if any(not math.isfinite(v) for v in values):
         raise RuntimeError(f"Non-finite YOLO training loss at epoch {trainer.epoch + 1}: {values}")
 
 
@@ -3066,7 +3083,7 @@ def _kfold_files(root: Path, fold: int) -> tuple[list[str], list[str]]:
 
 
 @app.function(
-    image=image, gpu=["A10", "L4"], cpu=8, memory=32768, timeout=14 * 60 * 60,
+    image=image, gpu=KFOLD_DET_GPU, cpu=8, memory=32768, timeout=14 * 60 * 60,
     volumes={"/data": volume}, secrets=[hf_secret],
 )
 def kfold_detector_job(fold: int, run_prefix: str = "kf5", epochs: int = 60, image_size: int = 1024,
