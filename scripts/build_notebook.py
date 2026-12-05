@@ -40,7 +40,7 @@ INTRO = {
 | 4. Selection | A gradient-boosted model predicts each instance's expected matched IoU over annotators. Instances at or below 0.24 are dropped |
 | 5. Stage 2 | Each kept instance is segmented again in a crop aligned with its long axis, with its neighbours and a dense probability map as context. Five ResNet34 U-Net fold models, four flips |
 
-**Inputs.** `WEIGHTS` holds the twelve files listed in `weights/MANIFEST.json` (1.4 GB, stored with Git LFS).
+**Inputs.** `WEIGHTS` holds the twelve files listed in `weights/MANIFEST.json` (1.4 GB, downloaded from the Hugging Face Hub on first run).
 """,
     "v11": """
 **Pipeline (version 11)**
@@ -54,7 +54,7 @@ INTRO = {
 | 5. Stage 2 | Each remaining instance is segmented again in a crop aligned with its long axis by fine-tuned SAM 2.1 models (base-plus and large, five folds each, four flips), prompted with the box of the stage-1 mask |
 | 6. Selection | The mask-quality head of five further fine-tuned SAM 2.1 base-plus models scores every instance. An instance is kept when the mean of this score and the stage-4 value exceeds 0.24 |
 
-**Inputs.** `WEIGHTS` holds the 22 files listed in `weights/MANIFEST.json` (4.4 GB, stored with Git LFS). The SAM 2.1 model configuration (not the weights) is read from the Hugging Face hub on first use.
+**Inputs.** `WEIGHTS` holds the 22 files listed in `weights/MANIFEST.json` (4.4 GB, see `experiments/v11/MANIFEST.json`). The SAM 2.1 model configuration (not the weights) is read from the Hugging Face hub on first use.
 """,
 }
 
@@ -64,7 +64,7 @@ HEAD = """
 
 Solar Filament Segmentation Challenge 2026 (MAGFiLO, GONG H-alpha full-disk images, 2048 x 2048 px).
 
-This notebook loads the weights stored in this repository, runs the complete inference pipeline on test images, shows every stage, and writes a submission file. It also reports the out-of-fold validation numbers that the design decisions rest on. Nothing is trained here.
+This notebook loads the weights (downloaded from the Hugging Face Hub if they are not in `weights/`), runs the complete inference pipeline on test images, shows every stage, and writes a submission file. It also reports the out-of-fold validation numbers that the design decisions rest on. Nothing is trained here.
 """
 TAIL = """
 `DATA` is the competition folder. When it is absent, the three test images in `demo_images/` are used, so the notebook runs from a fresh clone. Only the training split of the competition data was used for training; no external labels.
@@ -78,7 +78,7 @@ warnings.filterwarnings("ignore", message="IProgress not found")
 ROOT = Path.cwd() if (Path.cwd() / "src").is_dir() else Path.cwd().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-WEIGHTS = ROOT / "weights"                       # weight files of this repository (Git LFS)
+WEIGHTS = ROOT / "weights"                       # weight files, fetched from the Hugging Face Hub if missing
 DATA = ROOT / "MAGFiLO_1.0_Kaggle_2026"          # competition data; optional, see above
 REFERENCE = ROOT / "submission.csv"              # the file submitted to Kaggle
 N_DEMO = 3          # images processed in the walkthrough below
@@ -91,7 +91,11 @@ from solar_filament.rle import decode_mask, encode_mask
 
 manifest = json.loads((WEIGHTS / "MANIFEST.json").read_text())
 short = [k for k, v in manifest.items() if not (WEIGHTS / k).is_file() or (WEIGHTS / k).stat().st_size != v["bytes"]]
-assert not short, f"weight files missing or still Git LFS pointers (run `git lfs pull`): {short}"
+if short:   # the weights are hosted on the Hugging Face Hub (public, no login); fetch and check them
+    import subprocess
+    subprocess.run([sys.executable, str(ROOT / "scripts" / "download_weights.py")], check=True)
+    short = [k for k, v in manifest.items() if not (WEIGHTS / k).is_file() or (WEIGHTS / k).stat().st_size != v["bytes"]]
+assert not short, f"weight files missing (run `python scripts/download_weights.py`): {short}"
 print(f"{len(manifest)} weight files, {sum(v['bytes'] for v in manifest.values()) / 2**20:.0f} MB")
 pipe = FilamentPipeline(WEIGHTS)                 # the version follows from the weight files present
 VERSION = pipe.version

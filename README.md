@@ -6,7 +6,7 @@ Solution to the Solar Filament Segmentation Challenge 2026 (MAGFiLO, GONG H-alph
 |---|---|
 | Technical report | `report/report.pdf` (source in `report/`) |
 | Notebook with the entire pipeline | `notebooks/solar_filament_pipeline.ipynb` |
-| Model weights | `weights/` (twelve files, 1.4 GB, Git LFS, hashes in `weights/MANIFEST.json`) |
+| Model weights | https://huggingface.co/omkar334/solar-filament-segmentation (twelve files, 1.4 GB; `python scripts/download_weights.py` fetches them into `weights/`; hashes in `weights/MANIFEST.json`) |
 | File submitted to Kaggle | `submission.csv` |
 | Packages and versions | `requirements.txt` |
 | Inference code | `src/solar_filament/pipeline.py` (`FilamentPipeline`) |
@@ -17,14 +17,14 @@ Solution to the Solar Filament Segmentation Challenge 2026 (MAGFiLO, GONG H-alph
 ## Reproduce the predictions
 
 ```bash
-git lfs install
 git clone https://github.com/omkar-334/solar-filament-segmentation.git && cd solar-filament-segmentation
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
+python scripts/download_weights.py     # twelve files, 1.4 GB, from the Hugging Face Hub, no login
 jupyter nbconvert --to notebook --execute --inplace notebooks/solar_filament_pipeline.ipynb
 ```
 
-The notebook loads the weights from `weights/`, runs every stage on three test images stored in `demo_images/`, compares the result with `submission.csv` and shows the validation statistics. No training is needed and no file outside this repository is needed for that.
+The notebook loads the weights from `weights/` (and runs the download itself if they are missing), runs every stage on three test images stored in `demo_images/`, compares the result with `submission.csv` and shows the validation statistics. No training is needed and no file outside this repository is needed for that.
 
 For the full test set, put the competition data in `MAGFiLO_1.0_Kaggle_2026/` and run:
 
@@ -34,7 +34,7 @@ python scripts/predict.py --images=MAGFiLO_1.0_Kaggle_2026/test/test_images --we
 
 This writes the CSV and a comparison with the submitted file to `results/predict/repro/summary.json`. The copy of that log in this repository comes from a clean environment built from `requirements.txt` on one GPU (`results/verify_release/`). Speed: about 1.2 s per image on one GPU, about 50 s on a CPU.
 
-Python 3.11 was used. On a minimal Linux image OpenCV needs two system libraries: `apt-get install -y libgl1 libglib2.0-0`. If the weight files are a few hundred bytes each, Git LFS did not fetch them: run `git lfs pull`.
+Python 3.11 was used. On a minimal Linux image OpenCV needs two system libraries: `apt-get install -y libgl1 libglib2.0-0`.
 
 ## Pipeline
 
@@ -96,3 +96,7 @@ Only the training split of the competition data was used for training. No extern
 | `report/` | Technical report (PDF and LaTeX source) |
 | `configs/` | Exact training and inference settings of the submitted pipeline |
 | `experiments/` | Long-form report, dated experiment log, rejected ideas, and the heavier SAM 2.1 variant (v11) |
+
+## License
+
+Apache License 2.0 for the code and the weights (see `LICENSE` and `NOTICE`). The two detectors are fine-tuned from Ultralytics YOLO11, which is AGPL-3.0; `NOTICE` explains what that means for reuse. The competition data keeps its own terms.

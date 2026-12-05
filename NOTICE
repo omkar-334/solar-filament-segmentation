@@ -1,0 +1,16 @@
+Solar filament segmentation
+Copyright 2026 Omkar Kabde
+
+Licensed under the Apache License, Version 2.0 (see LICENSE). This covers the code in this
+repository and the trained weights published at
+https://huggingface.co/omkar334/solar-filament-segmentation.
+
+Third-party components:
+
+- The two detectors (detector_1024.pt, detector_1536.pt) are fine-tuned from Ultralytics YOLO11
+  weights, and the inference code imports the `ultralytics` package. Ultralytics is licensed
+  under AGPL-3.0 (https://github.com/ultralytics/ultralytics). Check its terms, or an
+  Ultralytics enterprise license, before using the detectors in a closed-source product.
+- The competition data (MAGFiLO) and GONG images are not part of this repository and keep their
+  own terms. See https://www.kaggle.com/competitions/filament-segmentation-2026/data.
+- Encoders were initialised from public ImageNet weights (ResNet) through segmentation-models-pytorch.

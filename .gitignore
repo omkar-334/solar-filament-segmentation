@@ -6,3 +6,6 @@ __pycache__/
 .ipynb_checkpoints/
 MAGFiLO_1.0_Kaggle_2026/
 submission_repro.csv
+
+# weights live on the Hugging Face Hub; scripts/download_weights.py fetches them
+weights/*.pt
